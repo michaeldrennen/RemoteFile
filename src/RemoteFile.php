@@ -25,17 +25,12 @@ class RemoteFile {
         curl_setopt( $curl, CURLOPT_FOLLOWLOCATION, true );
 
         $data = curl_exec( $curl );
+        $status = curl_getinfo( $curl, CURLINFO_HTTP_CODE );
         curl_close( $curl );
 
         if( $data ) {
             $content_length = "unknown";
-            $status = "unknown";
-
-            if( preg_match( "/^HTTP\/1\.[01] (\d\d\d)/", $data, $matches ) ) {
-                $status = (int)$matches[1];
-            }
-
-            if( preg_match( "/Content-Length: (\d+)/", $data, $matches ) ) {
+            if( preg_match( "/Content-Length: (\d+)/i", $data, $matches ) ) {
                 $content_length = (int)$matches[1];
             }
 
@@ -62,7 +57,7 @@ class RemoteFile {
     /**
      * Based on code written by https://github.com/iamamused
      * Given an integer number of bytes, return a formatted string that is more easily read by a human.
-     * @param int $bytes Number of bytes to be converted. 
+     * @param int $bytes Number of bytes to be converted.
      * @param int $decimals Precision of the return value. 2 decimals is arbitrarily set as default.
      * @return string The file size in a human readable format.
      */
@@ -100,5 +95,5 @@ class RemoteFile {
         }
         throw new MissingLastModifiedHeader( "Unable to find a last modified header from $url These were the headers: " . print_r( $headers, true ) );
     }
-    
+
 }
